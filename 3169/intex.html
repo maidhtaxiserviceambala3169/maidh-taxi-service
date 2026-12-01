@@ -2,72 +2,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Maidh Taxi Service | Ambala</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f7ff;
-      color: #17264a;
-    }
-    header {
-      background: #102d70;
-      color: white;
-      padding: 30px 18px;
-      text-align: center;
-    }
-    main {
-      max-width: 600px;
-      margin: 25px auto;
-      padding: 20px;
-    }
-    .panel {
-      background: white;
-      padding: 22px;
-      border-radius: 14px;
-    }
-    input, button {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 13px;
-      margin: 9px 0;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-    input { border: 1px solid #ccd4e5; }
-    button {
-      background: #c49a36;
-      color: white;
-      border: 0;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102d70">
+
+<title>Maidh Taxi Service | Ambala</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7ff;
+  color: #17264a;
+}
+
+header {
+  background: linear-gradient(135deg, #102d70, #204b91);
+  color: white;
+  text-align: center;
+  padding: 35px 18px;
+  border-bottom: 4px solid #c49a36;
+}
+
+header h1 {
+  margin: 0 0 10px;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 0;
+}
+
+main {
+  max-width: 620px;
+  margin: 28px auto;
+  padding: 15px;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 5px 22px rgba(16,45,112,.10);
+}
+
+h2 {
+  color: #102d70;
+  text-align: center;
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+}
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 7px;
+  border-radius: 7px;
+  font-size: 16px;
+}
+
+input {
+  border: 1px solid #ccd4e5;
+}
+
+input:focus {
+  outline: 2px solid #c49a36;
+}
+
+button {
+  margin-top: 22px;
+  border: 0;
+  background: #c49a36;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#bookingMessage {
+  text-align: center;
+  line-height: 1.6;
+  font-weight: bold;
+}
+
+.contact {
+  text-align: center;
+  margin-top: 22px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #52617c;
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <h1>MAIDH TAXI SERVICE</h1>
-    <p>Ambala | Local • Outstation • Airport Taxi</p>
-  </header>
-  <main>
-    <div class="panel">
-      <h2>Book Your Taxi</h2>
-      <form>
-        <input placeholder="Customer Name" required>
-        <input type="tel" placeholder="Mobile Number" required>
-        <input placeholder="Pickup Location" required>
-        <input placeholder="Destination" required>
-        <input type="date" required>
-        <button type="submit">Confirm Taxi Booking</button>
-<p id="bookingMessage" role="status"></p>
-      <form id="bookingForm">
-      <p>WhatsApp: 9467670607</p>
+
+<header>
+  <h1>MAIDH TAXI SERVICE</h1>
+  <p>Ambala | Local • Outstation • Airport Taxi</p>
+  <p>Reliable Travel • Customer Support</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Book Your Taxi</h2>
+
+    <form id="bookingForm">
+
+      <label for="customerName">Customer Name</label>
+      <input id="customerName" name="customerName"
+        type="text" maxlength="80" required>
+
+      <label for="mobile">Mobile Number</label>
+      <input id="mobile" name="mobile"
+        type="tel" maxlength="20"
+        pattern="[0-9+() -]{7,20}" required>
+
+      <label for="pickup">Pickup Location</label>
+      <input id="pickup" name="pickup"
+        type="text" maxlength="200" required>
+
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination"
+        type="text" maxlength="200" required>
+
+      <label for="travelDate">Travel Date</label>
+      <input id="travelDate" name="travelDate"
+        type="date" required>
+
+      <button id="submitButton" type="submit">
+        Confirm Taxi Booking
+      </button>
+
+      <p id="bookingMessage" role="status"
+        aria-live="polite"></p>
+
+    </form>
+
+    <div class="contact">
+      <strong>WhatsApp / Booking Support</strong>
+      <p>9467670607</p>
+      <a href="https://wa.me/919467670607">
+        Contact us on WhatsApp
+      </a>
     </div>
-  </main>
+  </section>
+</main>
+
+<footer>
+  © Maidh Taxi Service | Ambala, Haryana
+</footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
 import {
   getFirestore,
   collection,
@@ -75,6 +180,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+// EXISTING FIREBASE PROJECT
 const firebaseConfig = {
   apiKey: "AIzaSyBVGUUhf6-stBTlUBVcSlHsSPaYqLk5gcI",
   authDomain: "maidh-taxi-service.firebaseapp.com",
@@ -90,48 +196,68 @@ const db = getFirestore(app);
 
 const form = document.getElementById("bookingForm");
 const message = document.getElementById("bookingMessage");
-const submitButton = form?.querySelector('button[type="submit"]');
+const button = document.getElementById("submitButton");
+const dateInput = document.getElementById("travelDate");
 
-form?.addEventListener("submit", async (event) => {
+dateInput.min = new Date().toLocaleDateString("en-CA");
+
+form.addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
   if (!form.reportValidity()) return;
 
-  const inputs = form.querySelectorAll("input");
-  const [name, mobile, pickup, destination, date] =
-    Array.from(inputs).map(input => input.value.trim());
+  const data = {
+    customerName: form.customerName.value.trim(),
+    mobile: form.mobile.value.trim(),
+    pickup: form.pickup.value.trim(),
+    destination: form.destination.value.trim(),
+    travelDate: form.travelDate.value,
+    status: "pending",
+    createdAt: serverTimestamp()
+  };
 
-  if (!name || !mobile || !pickup || !destination || !date) {
-    message.textContent = "Please complete all booking fields.";
+  if (!data.customerName ||
+      !data.mobile ||
+      !data.pickup ||
+      !data.destination ||
+      !data.travelDate) {
+    message.textContent = "Please complete all fields.";
     return;
   }
 
-  submitButton.disabled = true;
+  button.disabled = true;
   message.textContent = "Sending your booking...";
 
   try {
-    await addDoc(collection(db, "bookings"), {
-      customerName: name,
-      mobile: mobile,
-      pickup: pickup,
-      destination: destination,
-      travelDate: date,
-      status: "pending",
-      createdAt: serverTimestamp()
-    });
+
+    const bookingRef = await addDoc(
+      collection(db, "bookings"),
+      data
+    );
 
     message.textContent =
-      "Booking received! Our team will contact you soon.";
+      "Booking received successfully! Our team will contact you.";
+
     form.reset();
+    dateInput.min = new Date().toLocaleDateString("en-CA");
 
   } catch (error) {
-    console.error("Booking submission failed:", error);
+
+    console.error("Booking error:", error);
+
     message.textContent =
-      "Booking could not be confirmed. Please contact us on WhatsApp: 9467670607.";
+      "Booking could not be submitted. Please contact us on WhatsApp: 9467670607.";
+
   } finally {
-    submitButton.disabled = false;
+
+    button.disabled = false;
+
   }
+
 });
-      </script>
-      </body>
+
+</script>
+
+</body>
 </html>
