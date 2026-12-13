@@ -515,11 +515,11 @@ function driverMessage(reference) {
 async function handleBooking(e) {
  e.preventDefault(); e.stopImmediatePropagation();
  const form=e.currentTarget; const request=requestId(form); const createdAt=Timestamp.fromDate(new Date(request.createdAt));
- const data={customerName:val('bName'),mobile:val('bPhone'),pickup:val('pickup'),destination:val('destination'),travelDate:val('travelDate'),travelTime:val('travelTime'),tripType:val('tripType'),vehicle:val('vehicle'),passengers:val('passengers'),source:val('source'),reference:val('reference'),idConfirmation:val('idConfirm'),notes:val('bNotes'),termsAccepted:checked('bTerms'),status:'new',createdAt};
+ const data={customerName:val('bName'),customerPhone:val('bPhone'),pickup:val('pickup'),destination:val('destination'),travelDate:val('travelDate'),travelTime:val('travelTime'),tripType:val('tripType'),vehicle:val('vehicle'),passengers:val('passengers'),source:val('source'),reference:val('reference'),idConfirmation:val('idConfirm'),notes:val('bNotes'),termsAccepted:checked('bTerms'),status:'new',createdAt};
  const msg=bookingMessage(request.id); const wa='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
  const submit=form.querySelector('button[type="submit"]'); if(submit) submit.disabled=true;
  try {
-   await setDoc(doc(db,'bookings',request.id),data);
+   await setDoc(doc(db,'booking',request.id),data);
    request.clear();
    showResult(form,'Your booking request has been received by the online booking system. Our team will review it and contact you. You may also send the WhatsApp backup below.',wa,request.id,true);
    // Clear both temporary request identifiers and the older form-draft cache
@@ -533,16 +533,34 @@ async function handleBooking(e) {
  }
  if(submit) submit.disabled=false;
 }
-function handleDriver(e) {
+async function handleDriver(e) {
  e.preventDefault(); e.stopImmediatePropagation();
- const form=e.currentTarget;
- const checks = ['dLicence','dRC','dInsurance','dPVC','dPhoto'].map(id => id + ': ' + (checked(id) ? 'Yes' : 'Not confirmed')).join('\\n');
- const msg = `MAIDH TAXI SERVICE — DRIVER REGISTRATION ENQUIRY\\nName: ${val('dName')}\\nMobile: ${val('dPhone')}\\nCity: ${val('dCity')}\\nVehicle: ${val('dVehicle')}\\nRegistration: ${val('dReg')}\\nExperience: ${val('dExperience')}\\nDocument readiness:\\n${checks}\\nAdditional information: ${val('dNotes') || 'None'}\\nConsent: Yes\\n\\nPlease guide me about verification and secure document submission.`;
- const wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
- // 3169 is configured for taxi bookings only. Driver enquiries remain
- // WhatsApp-first and are not written to Firestore by this page.
- offerWhatsAppLink(form, wa, 'driver', msg);
- toast('Driver enquiry prepared. Send it in WhatsApp; verification is still required.');
+ const form=e.currentTarget; const request=requestId(form);
+ const createdAt=Timestamp.fromDate(new Date(request.createdAt));
+ const data={
+   driverName:val('dName'), driverPhone:val('dPhone'), city:val('dCity'),
+   vehicleModel:val('dVehicle'), vehicleRegistration:val('dReg'),
+   experience:val('dExperience'), licenceReady:checked('dLicence'),
+   rcReady:checked('dRC'), insuranceReady:checked('dInsurance'),
+   pvcReady:checked('dPVC'), photosReady:checked('dPhoto'),
+   notes:val('dNotes'), consent:true, status:'pending', createdAt
+ };
+ const checks=['dLicence','dRC','dInsurance','dPVC','dPhoto'].map(id=>id+': '+(checked(id)?'Yes':'Not confirmed')).join('\\n');
+ const msg=`MAIDH TAXI SERVICE — DRIVER REGISTRATION ENQUIRY\nReference: ${request.id}\nName: ${data.driverName}\nMobile: ${data.driverPhone}\nCity: ${data.city}\nVehicle: ${data.vehicleModel}\nRegistration: ${data.vehicleRegistration}\nExperience: ${data.experience}\nDocument readiness:\n${checks}\nAdditional information: ${data.notes || 'None'}\nConsent: Yes\n\nPlease guide me about verification and secure document submission.`;
+ const wa='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+ const submit=form.querySelector('button[type="submit"]'); if(submit) submit.disabled=true;
+ try {
+   await setDoc(doc(db,'drivers',request.id),data);
+   request.clear();
+   showResult(form,'Your driver registration enquiry has been received by the online system. Our team will contact you about verification. You may also send the WhatsApp backup below.',wa,request.id,true);
+   try { sessionStorage.removeItem('maidh3169-recovery-'+form.id); } catch (_) {}
+   form.reset();
+   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Thank you for your interest in joining Maidh Taxi Service. Your enquiry has been received. Our team will contact you about verification.');u.lang='en-IN';speechSynthesis.speak(u);}
+ } catch(err) {
+   console.error('Driver enquiry save failed',err);
+   showResult(form,'We could not confirm online receipt. Your entries are still visible in this form, but they have not been confirmed as saved online. Please use the WhatsApp backup when your network is available.',wa,request.id,false);
+ }
+ if(submit) submit.disabled=false;
 }
 
 get('bookingForm')?.addEventListener('submit',handleBooking,true);
